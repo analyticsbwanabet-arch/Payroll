@@ -94,6 +94,7 @@ export default function DailyLogForm() {
   // Edit lock logic: managers can only edit today and yesterday's logs, unless an override exists
   const isLocked = useCallback(() => {
     if (readOnly) return true; // Read-only users can never edit
+    if (logDate > today()) return true; // Future dates can never be logged, by anyone
     if (isSuperAdmin) return false;
     const logD = new Date(logDate + "T00:00:00");
     const todayD = new Date(today() + "T00:00:00");
@@ -359,8 +360,10 @@ export default function DailyLogForm() {
       {locked && (
         <div className="px-4 py-3 rounded-lg text-[13px] font-medium flex items-center gap-2"
           style={{ background: "#ef444418", border: "1px solid #ef444435", color: "#f87171" }}>
-          🔒 This log is locked. Managers can only edit logs for today and yesterday.
-          {!isSuperAdmin && <span style={{ color: "#636363" }}> Contact Super Admin for changes.</span>}
+          {logDate > today()
+            ? "🔒 This date is in the future. Attendance can only be logged on or after the day it happens."
+            : "🔒 This log is locked. Managers can only edit logs for today and yesterday."}
+          {!isSuperAdmin && logDate <= today() && <span style={{ color: "#636363" }}> Contact Super Admin for changes.</span>}
         </div>
       )}
 
