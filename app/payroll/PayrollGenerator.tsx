@@ -153,22 +153,33 @@ export default function PayrollGenerator({ periods }: { periods: Period[] }) {
     setSending(true); setSendResults(null);
 
     try {
-      const res = await fetch("/api/send-payslip", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          payslips: toSend.map(r => ({
-            employee_id: r.employee_id,
-            employee_name: r.employee_name,
-            email: r.email,
-            period_name: selectedPeriod?.period_name || "",
-            payroll_period_id: periodId,
-          })),
-        }),
-      });
-      const data = await res.json();
-      setSendResults(data);
-      if (data.sent > 0) setSelected(new Set());
+      // Send in batches of 25 so each request stays well inside the serverless time limit
+      // and Gmail is never hit with a burst of logins.
+      const BATCH = 25;
+      const combined = { sent: 0, failed: 0, total: 0, results: [] as any[] };
+      for (let i = 0; i < toSend.length; i += BATCH) {
+        const chunk = toSend.slice(i, i + BATCH);
+        const res = await fetch("/api/send-payslip", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            payslips: chunk.map(r => ({
+              employee_id: r.employee_id,
+              employee_name: r.employee_name,
+              email: r.email,
+              period_name: selectedPeriod?.period_name || "",
+              payroll_period_id: periodId,
+            })),
+          }),
+        });
+        const data = await res.json();
+        combined.sent += data.sent || 0;
+        combined.failed += data.failed || 0;
+        combined.total += data.total || chunk.length;
+        combined.results.push(...(data.results || []));
+        setSendResults({ ...combined });
+      }
+      if (combined.sent > 0) setSelected(new Set());
     } catch (err: any) {
       setSendResults({ sent: 0, failed: selected.size, results: [{ error: err.message }] });
     }
