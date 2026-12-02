@@ -25,7 +25,15 @@ export async function POST(req: NextRequest) {
     const baseUrl = process.env.NEXT_PUBLIC_APP_URL || req.headers.get("origin") || "https://payroll-seven-gamma.vercel.app";
     const results: { name: string; email: string; status: "sent" | "failed"; error?: string }[] = [];
 
+    // Always use the email currently on the employee record, not the one the page loaded
+    // (the page may have been open since before the address was changed).
+    const ids = payslips.map((p: any) => p.employee_id);
+    const { data: emps } = await supabase.from("employees").select("id, email").in("id", ids);
+    const liveEmail: Record<string, string> = {};
+    for (const e of emps || []) liveEmail[e.id] = e.email || "";
+
     for (const payslip of payslips) {
+      if (payslip.employee_id in liveEmail) payslip.email = liveEmail[payslip.employee_id];
       if (!payslip.email) {
         results.push({ name: payslip.employee_name, email: "", status: "failed", error: "No email" });
         continue;
