@@ -20,7 +20,7 @@ export const posLabel: Record<string, string> = {
   SUPERVISOR: "Supervisor",
   operations_manager: "Operations Manager",
   systems_architect: "Systems Architect",
-  junior_ai_engineer: "Junior AI Engineer",
+  junior_ai_engineer: "Junior AI Software Engineer",
 };
 
 export const shortBranch = (s: string) =>

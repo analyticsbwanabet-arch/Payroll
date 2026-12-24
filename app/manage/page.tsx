@@ -18,7 +18,7 @@ const POSITIONS = [
   { value: "call_center_agent", label: "Call Center Agent", pay: "2500" },
   { value: "promoter", label: "Promoter", pay: "2313" },
   { value: "senior_cashier", label: "Senior Cashier", pay: "2500" },
-  { value: "junior_ai_engineer", label: "Junior AI Engineer", pay: "5327.98" },
+  { value: "junior_ai_engineer", label: "Junior AI Software Engineer", pay: "5327.98" },
 ];
 
 const PAY_MAP: Record<string, { basic: number; housing: number; shifts: number }> = {
