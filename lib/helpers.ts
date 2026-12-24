@@ -13,6 +13,14 @@ export const posLabel: Record<string, string> = {
   cleaner: "Cleaner",
   biker: "Biker",
   call_center_agent: "Agent",
+  promoter: "Promoter",
+  senior_cashier: "Senior Cashier",
+  waitress: "Waitress",
+  supervisor: "Supervisor",
+  SUPERVISOR: "Supervisor",
+  operations_manager: "Operations Manager",
+  systems_architect: "Systems Architect",
+  junior_ai_engineer: "Junior AI Engineer",
 };
 
 export const shortBranch = (s: string) =>

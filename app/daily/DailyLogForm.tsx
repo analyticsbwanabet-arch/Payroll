@@ -41,7 +41,9 @@ const LEAVE_TYPES = [
 const posLabel: Record<string, string> = {
   manager: "Manager", assistant_manager: "Asst Mgr", cashier: "Cashier",
   it_technician: "IT Tech", security: "Security", cleaner: "Cleaner",
-  biker: "Biker", call_center_agent: "Agent",
+  biker: "Biker", call_center_agent: "Agent", promoter: "Promoter", senior_cashier: "Snr Cashier",
+  waitress: "Waitress", supervisor: "Supervisor", operations_manager: "Ops Manager",
+  systems_architect: "Systems Architect", junior_ai_engineer: "Jnr AI Engineer",
 };
 
 function today() { return new Date().toISOString().split("T")[0]; }
